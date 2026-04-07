@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duty Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 900px;
+      margin: 32px auto;
+      padding: 0 16px;
+      line-height: 1.4;
+    }
+    h1 {
+      margin-bottom: 8px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .links a {
+      margin-right: 12px;
+      text-decoration: none;
+      color: #0057b8;
+      font-weight: 600;
+    }
+    .logout-chip {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fce8e6;
+      border: 1px solid #f4b3ae;
+      color: #8a1c14;
+      text-decoration: none;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+    .logout-chip:hover {
+      background: #f9d3cf;
+    }
+    form {
+      display: grid;
+      gap: 10px;
+      margin: 20px 0;
+      padding: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    input {
+      padding: 8px;
+      font-size: 16px;
+    }
+    button {
+      width: fit-content;
+      padding: 8px 14px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .error {
+      color: #b00020;
+      font-weight: 600;
+    }
+    .session-box {
+      margin: 12px 0 16px;
+      padding: 10px 12px;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 14px;
+    }
+    .session-box code {
+      font-size: 12px;
+      word-break: break-all;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #f5f5f5;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>Duty Tracker</h1>
+      <p>Capture and view prompt processing duties.</p>
+    </div>
+    <div class="links">
+      <span>Signed in as <strong>{{ user.username }}</strong> ({{ user.role }})</span>
+      {% if user.role == "admin" %}
+        <a href="{{ url_for('admin_users') }}">Manage Users</a>
+      {% endif %}
+      <a class="logout-chip" href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </div>
+
+  {% if error_message %}
+    <p class="error">{{ error_message }}</p>
+  {% endif %}
+
+  {% if session_info %}
+    <div class="session-box">
+      <strong>Session Info</strong><br>
+      Session ID: <code>{{ session_info.session_id }}</code><br>
+      Created: {{ session_info.created_at }}<br>
+      Expires: {{ session_info.expires_at }}<br>
+      Active: {{ "Yes" if session_info.is_active == 1 else "No" }}
+    </div>
+  {% endif %}
+
+  {% if user.role == "admin" %}
+    <form method="post">
+      <label for="number_of_prompts_processed">Number of prompts processed</label>
+      <input id="number_of_prompts_processed" name="number_of_prompts_processed" type="number" min="0" required>
+
+      <label for="days_of_duties">Days of duties</label>
+      <input id="days_of_duties" name="days_of_duties" type="number" min="0" required>
+
+      <label for="feedback">Feedback</label>
+      <input id="feedback" name="feedback" type="text" required>
+
+      <label for="reporting">Reporting</label>
+      <input id="reporting" name="reporting" type="text" required>
+
+      <button type="submit">Save</button>
+    </form>
+  {% else %}
+    <p><strong>Viewer mode:</strong> You can view records only.</p>
+  {% endif %}
+
+  <h2>Saved Records</h2>
+  {% if records %}
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          {% if user.role == "admin" %}
+            <th>Owner</th>
+          {% endif %}
+          <th>Number of prompts processed</th>
+          <th>Days of duties</th>
+          <th>Feedback</th>
+          <th>Reporting</th>
+          {% if user.role == "admin" %}
+            <th>Actions</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in records %}
+          <tr>
+            <td>{{ record.id }}</td>
+            {% if user.role == "admin" %}
+              <td>{{ record.owner_username or 'Unknown' }}</td>
+            {% endif %}
+            <td>{{ record.number_of_prompts_processed }}</td>
+            <td>{{ record.days_of_duties }}</td>
+            <td>{{ record.feedback }}</td>
+            <td>{{ record.reporting }}</td>
+            {% if user.role == "admin" %}
+              <td><a href="{{ url_for('edit_record', record_id=record.id) }}">Edit</a></td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No records found for this user.</p>
+  {% endif %}
+</body>
+</html>

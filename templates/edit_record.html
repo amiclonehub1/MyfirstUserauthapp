@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Record</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 32px auto; padding: 0 16px; }
+    form { display: grid; gap: 10px; margin: 20px 0; padding: 16px; border: 1px solid #ccc; border-radius: 8px; }
+    input { padding: 8px; font-size: 16px; }
+    button { width: fit-content; padding: 8px 14px; font-size: 15px; cursor: pointer; }
+    .error { color: #b00020; font-weight: 600; }
+    a { color: #0057b8; text-decoration: none; font-weight: 600; }
+    .logout-chip {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fce8e6;
+      border: 1px solid #f4b3ae;
+      color: #8a1c14;
+      text-decoration: none;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+    .logout-chip:hover {
+      background: #f9d3cf;
+    }
+    .session-box {
+      margin: 12px 0 16px;
+      padding: 10px 12px;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 14px;
+    }
+    .session-box code {
+      font-size: 12px;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <h1>Edit Record</h1>
+  <p>Signed in as <strong>{{ user.username }}</strong> ({{ user.role }})</p>
+  <p><a href="{{ url_for('index') }}">Back to Dashboard</a> <a class="logout-chip" href="{{ url_for('logout') }}">Logout</a></p>
+
+  {% if session_info %}
+    <div class="session-box">
+      <strong>Session Info</strong><br>
+      Session ID: <code>{{ session_info.session_id }}</code><br>
+      Created: {{ session_info.created_at }}<br>
+      Expires: {{ session_info.expires_at }}<br>
+      Active: {{ "Yes" if session_info.is_active == 1 else "No" }}
+    </div>
+  {% endif %}
+
+  {% if error_message %}
+    <p class="error">{{ error_message }}</p>
+  {% endif %}
+
+  <form method="post">
+    <label for="number_of_prompts_processed">Number of prompts processed</label>
+    <input id="number_of_prompts_processed" name="number_of_prompts_processed" type="number" min="0" value="{{ record.number_of_prompts_processed }}" required>
+
+    <label for="days_of_duties">Days of duties</label>
+    <input id="days_of_duties" name="days_of_duties" type="number" min="0" value="{{ record.days_of_duties }}" required>
+
+    <label for="feedback">Feedback</label>
+    <input id="feedback" name="feedback" type="text" value="{{ record.feedback }}" required>
+
+    <label for="reporting">Reporting</label>
+    <input id="reporting" name="reporting" type="text" value="{{ record.reporting }}" required>
+
+    <button type="submit">Update</button>
+  </form>
+</body>
+</html>

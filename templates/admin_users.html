@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Users</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; }
+    a { color: #0057b8; text-decoration: none; font-weight: 600; }
+    .logout-chip {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #fce8e6;
+      border: 1px solid #f4b3ae;
+      color: #8a1c14;
+      text-decoration: none;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+    .logout-chip:hover {
+      background: #f9d3cf;
+    }
+    .session-box {
+      margin: 12px 0 16px;
+      padding: 10px 12px;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 14px;
+    }
+    .session-box code {
+      font-size: 12px;
+      word-break: break-all;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #f5f5f5; }
+  </style>
+</head>
+<body>
+  <h1>User Administration</h1>
+  <p>Signed in as <strong>{{ user.username }}</strong> ({{ user.role }})</p>
+  <p><a href="{{ url_for('index') }}">Back to Dashboard</a> <a class="logout-chip" href="{{ url_for('logout') }}">Logout</a></p>
+
+  {% if session_info %}
+    <div class="session-box">
+      <strong>Session Info</strong><br>
+      Session ID: <code>{{ session_info.session_id }}</code><br>
+      Created: {{ session_info.created_at }}<br>
+      Expires: {{ session_info.expires_at }}<br>
+      Active: {{ "Yes" if session_info.is_active == 1 else "No" }}
+    </div>
+  {% endif %}
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Username</th>
+        <th>Role</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user_item in users %}
+        <tr>
+          <td>{{ user_item.id }}</td>
+          <td>{{ user_item.username }}</td>
+          <td>{{ user_item.role }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
